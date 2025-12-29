@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Notes Reader Pro</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            
+            /* Dynamic Variables for User Customization */
+            --reader-bg: #ffffff;
+            --reader-text: #1e293b;
+            --reader-font: 'Segoe UI', sans-serif;
+            --reader-size: 1.1rem; /* Default size */
+            --highlight-color: #fde047; /* Yellow highlight */
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f1f5f9;
+            color: #334155;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            flex-direction: column;
+        }
+
+        .container {
+            background-color: var(--surface);
+            width: 100%;
+            max-width: 900px;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        /* RGB Animation Keyframes */
+        @keyframes rgb-flow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 2.2rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            
+            /* Centering & Typography */
+            text-align: center;
+            font-weight: 900;
+            letter-spacing: 1px;
+            
+            /* RGB Gradient Effect */
+            background: linear-gradient(
+                90deg, 
+                #ff0000, #ff7f00, #ffff00, #00ff00, 
+                #0000ff, #4b0082, #9400d3, #ff0000
+            );
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: rgb-flow 5s ease infinite;
+        }
+
+        /* Settings Grid */
+        .controls-wrapper {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748b;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+            color: #475569;
+        }
+
+        select, input[type="range"], input[type="color"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: #fff;
+            height: 40px;
+            box-sizing: border-box;
+        }
+        
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--primary);
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        /* The Reading Display Area */
+        #text-display {
+            width: 100%;
+            height: 400px;
+            padding: 20px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            overflow-y: auto;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+            white-space: pre-wrap; /* Preserve formatting */
+            
+            /* Apply Dynamic Variables */
+            background-color: var(--reader-bg);
+            color: var(--reader-text);
+            font-family: var(--reader-font);
+            font-size: var(--reader-size);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        #text-display:focus {
+            outline: 2px solid var(--primary);
+            border-color: transparent;
+        }
+
+        /* The Highlight Span */
+        .highlight {
+            background-color: var(--highlight-color);
+            color: #000; /* Ensure text is readable */
+            border-radius: 3px;
+            padding: 0 2px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.1);
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            border-top: 1px solid var(--border);
+            padding-top: 20px;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+            font-size: 1rem;
+        }
+        
+        button:active { transform: scale(0.98); }
+
+        .btn-speak { background-color: var(--primary); color: white; }
+        .btn-speak:hover { opacity: 0.9; }
+
+        .btn-control { background-color: #e2e8f0; color: #334155; }
+        .btn-control:hover { background-color: #cbd5e1; }
+
+        .btn-stop { background-color: #ef4444; color: white; }
+        .btn-stop:hover { background-color: #dc2626; }
+
+        .status {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #64748b;
+            font-style: italic;
+        }
+
+        /* Copyright Footer */
+        .copyright {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #94a3b8;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>PHYSICAL ASSESSMENT</h1>
+
+    <!-- Controls Section -->
+    <div class="controls-wrapper">
+        <div class="section-title">Voice Settings</div>
+        <div class="controls-grid">
+            <div class="control-group">
+                <label for="voiceSelect">English Voice</label>
+                <select id="voiceSelect"><option>Loading...</option></select>
+            </div>
+            <div class="control-group">
+                <label for="rateRange">Speed: <span id="rateValue">1.0</span></label>
+                <input type="range" id="rateRange" min="0.5" max="2" value="1.0" step="0.1">
+            </div>
+            <div class="control-group">
+                <label>Playback Mode</label>
+                <div class="checkbox-wrapper">
+                    <input type="checkbox" id="loopCheckbox">
+                    <label for="loopCheckbox" style="margin:0; cursor:pointer;">Loop Audio</label>
+                </div>
+                <div class="checkbox-wrapper">
+                    <input type="checkbox" id="highlightCheckbox" checked>
+                    <label for="highlightCheckbox" style="margin:0; cursor:pointer;">Highlight Spoken Text</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title" style="margin-top:15px; border-top:1px solid #e2e8f0; padding-top:10px;">Visual Customization</div>
+        <div class="controls-grid">
+            <div class="control-group">
+                <label for="fontSelect">Font Style</label>
+                <select id="fontSelect">
+                    <option value="'Segoe UI', sans-serif">Modern Sans (Default)</option>
+                    <option value="'Times New Roman', serif">Classic Serif</option>
+                    <option value="'Courier New', monospace">Monospace (Coding)</option>
+                    <option value="'Comic Sans MS', cursive">Casual</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label for="fontSizeRange">Font Size: <span id="fontSizeValue">1.1rem</span></label>
+                <input type="range" id="fontSizeRange" min="0.8" max="3.0" step="0.1" value="1.1">
+            </div>
+            <div class="control-group">
+                <label for="textColor">Text Color</label>
+                <input type="color" id="textColor" value="#1e293b">
+            </div>
+            <div class="control-group">
+                <label for="bgColor">Background Color</label>
+                <input type="color" id="bgColor" value="#ffffff">
+            </div>
+            <!-- NEW: Highlight Color Control -->
+            <div class="control-group">
+                <label for="highlightColor">Highlight Color</label>
+                <input type="color" id="highlightColor" value="#fde047">
+            </div>
+        </div>
+    </div>
+
+    <!-- Editable Div for Highlighting -->
+    <div id="text-display" contenteditable="true" spellcheck="false">Who's responsible of loss of the color? The answer is melanin. Hypopigmentation is loss of color. Hyperpigmentation is increase of color. Xerosis is dry skin. Seborrhea is oily skin. Alopecia is a significant loss, a full head of hair. Hirsutism is shaggy or excessive hair. Vitiligo is the complete absence of melanin pigment in patchy areas. A mole is a clump of melanocytes. Erythema is hyperemia in the dilated superficial capillaries. Cyanosis is a bluish mottled color, seen mostly in the lip. Hypothermia is generalized coolness. Hyperthermia occurs when metabolic rate increases. Diaphoresis and dehydration can be seen when inspecting skin. Texture of the skin is usually smooth and firm. Hirsutism happens due to endocrine abnormalities. Normal clubbing is 160 degrees. Clubbing is associated with heart disease, lung cancer, and pulmonary disease. Dysphagia is difficulty swallowing. Edema is accumulation of fluids. Lymphadenopathy means enlargement of lymph nodes more than 1 cm. Normally the trachea is midline. Inspect thyroid by asking patient to drink sips of water. Normal adult thyroid cannot be palpated. If thyroid is palpated and hard, it indicates cancer. If thyroid enlarged, auscultate carotid for bruit. Dyspnea is common symptom. Orthopnea is difficulty breathing when supine. Lung sequence: inspection, palpation, percussion, auscultation. AP diameter should be less than transverse diameter (ratio 0. 70 to 0. 75). Symmetric chest expansion check at level T9 or T10. Hyperresonance is associated with pneumothorax. Wheezes associated with asthma. Barrel chest has equal AP to transverse diameter. Pectus excavatum is sinking sternum. Pectus carinatum is forward protrusion of sternum. Scoliosis is lateral S shape. Kyphosis is exaggerated posterior curvature. Bronchophony: say 99. Egophony: say E. Palpate one carotid at a time. JVP angle 30 to 45 degrees, should be 2 cm or less. A thrill is palpable vibration. Aortic area: 2nd right interspace. Pulmonic: 2nd left interspace. Mitral: 5th interspace midclavicular. Tricuspid: left lower sternal border. S1 signals beginning of systole (AV valves close). S2 signals closure of semilunar valves. S3/S4 check in left lateral position. Peripheral disease risk: smoking. Capillary refill: 1-2 seconds. Allen test evaluates ulnar artery. Liver: RUQ. Appendix: RLQ. Spleen: LUQ. Hematemesis: vomiting blood (ulcers/varices). Abdomen sequence: Inspection, Auscultation, Percussion, Palpation. Bowel sounds: 5-30/min. Hyperactive >30. Hypoactive <5. Tympany over stomach/intestine. Dullness over liver/spleen. Liver span: 6-12 cm. Costovertebral angle tenderness checks kidney (12th rib). Flexion: bending. Extension: straightening. Abduction: away from midline. Adduction: toward midline. Pronation: palm down. Supination: palm up. Inversion: sole inward. Eversion: sole outward. Protraction: forward parallel to ground. Retraction: backward parallel. Ballottement of the Patella: This test is reliable when larger amounts of fluid are present. Use your left hand to compress the suprapatellar pouch to move any fluid into the knee joint. With your right hand push the patella sharply against the femur. If no fluid is present, the patella is already snug against the femur.</div>
+
+    <!-- Buttons -->
+    <div class="button-group">
+        <button class="btn-speak" id="speakBtn">▶ Play</button>
+        <button class="btn-control" id="pauseBtn">⏸ Pause</button>
+        <button class="btn-control" id="resumeBtn">⏯ Resume</button>
+        <button class="btn-stop" id="stopBtn">⏹ Stop</button>
+    </div>
+    
+    <div class="status" id="statusMsg">Ready.</div>
+</div>
+
+<!-- NEW: Copyright Footer -->
+<div class="copyright">
+    &copy; 2026 AMER ALSHARIF
+</div>
+
+<script>
+    const synth = window.speechSynthesis;
+    const textDisplay = document.getElementById('text-display');
+    const voiceSelect = document.getElementById('voiceSelect');
+    const rateRange = document.getElementById('rateRange');
+    const rateValue = document.getElementById('rateValue');
+    const loopCheckbox = document.getElementById('loopCheckbox');
+    const highlightCheckbox = document.getElementById('highlightCheckbox');
+    const statusMsg = document.getElementById('statusMsg');
+    
+    // Style Elements
+    const fontSelect = document.getElementById('fontSelect');
+    const fontSizeRange = document.getElementById('fontSizeRange');
+    const fontSizeValue = document.getElementById('fontSizeValue');
+    const textColor = document.getElementById('textColor');
+    const bgColor = document.getElementById('bgColor');
+    const highlightColor = document.getElementById('highlightColor'); 
+    const root = document.documentElement;
+
+    let voices = [];
+    let currentUtterance = null;
+    let fullText = "";
+    
+    // New variables for robust Pause/Resume
+    let isPaused = false;
+    let resumeIndex = 0; 
+
+    // Helper: Escape HTML to prevent broken tags when rebuilding innerHTML
+    function escapeHtml(text) {
+        return text
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    // 1. Voice Population
+    function populateVoices() {
+        voices = synth.getVoices().sort((a, b) => a.name.localeCompare(b.name));
+        voiceSelect.innerHTML = '';
+        
+        // Filter: Keep only Microsoft voices
+        const microsoftVoices = voices.filter(voice => voice.name.includes('Microsoft'));
+
+        if(microsoftVoices.length === 0) {
+            const option = document.createElement('option');
+            option.textContent = "No Microsoft voices found";
+            voiceSelect.appendChild(option);
+            return;
+        }
+
+        microsoftVoices.forEach((voice) => {
+            const option = document.createElement('option');
+            option.textContent = `${voice.name} (${voice.lang})`;
+            option.setAttribute('data-name', voice.name);
+            voiceSelect.appendChild(option);
+        });
+    }
+
+    populateVoices();
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+        speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    // 2. Visual Customization Logic
+    fontSelect.addEventListener('change', () => {
+        root.style.setProperty('--reader-font', fontSelect.value);
+    });
+
+    fontSizeRange.addEventListener('input', () => {
+        const size = fontSizeRange.value + "rem";
+        root.style.setProperty('--reader-size', size);
+        fontSizeValue.textContent = size;
+    });
+
+    textColor.addEventListener('input', () => {
+        root.style.setProperty('--reader-text', textColor.value);
+    });
+
+    bgColor.addEventListener('input', () => {
+        root.style.setProperty('--reader-bg', bgColor.value);
+    });
+    
+    highlightColor.addEventListener('input', () => {
+        root.style.setProperty('--highlight-color', highlightColor.value);
+    });
+
+    // 3. Highlight Helper Function
+    function highlightWord(charIndex, charLength) {
+        // Use fullText as the source of truth
+        const text = fullText;
+        
+        // Safety check
+        if(charIndex < 0 || charIndex >= text.length) return;
+
+        const before = escapeHtml(text.substring(0, charIndex));
+        const word = escapeHtml(text.substring(charIndex, charIndex + charLength));
+        const after = escapeHtml(text.substring(charIndex + charLength));
+
+        // Update HTML with a span around the word
+        textDisplay.innerHTML = `${before}<span class="highlight">${word}</span>${after}`;
+    }
+
+    // 4. Speak Function (Updated for Substring Resume)
+    function speak(startIndex = 0) {
+        // Cancel any ongoing speech first
+        synth.cancel();
+
+        // Get plain text from the div if starting fresh, otherwise reuse fullText
+        if(startIndex === 0) {
+            fullText = textDisplay.innerText;
+        }
+
+        if (fullText !== '') {
+            isPaused = false;
+            // Disable editing during playback
+            textDisplay.setAttribute('contenteditable', 'false');
+
+            // Create utterance from the specific start index (Resume fix)
+            const textToSpeak = fullText.substring(startIndex);
+            currentUtterance = new SpeechSynthesisUtterance(textToSpeak);
+            
+            const selectedOption = voiceSelect.selectedOptions[0].getAttribute('data-name');
+            for (let i = 0; i < voices.length; i++) {
+                if (voices[i].name === selectedOption) {
+                    currentUtterance.voice = voices[i];
+                    break;
+                }
+            }
+
+            currentUtterance.pitch = 1;
+            currentUtterance.rate = rateRange.value;
+
+            // Event: Start
+            currentUtterance.onstart = function() {
+                statusMsg.textContent = "Reading...";
+            };
+
+            // Event: Boundary (Word Highlighting)
+            currentUtterance.onboundary = function(event) {
+                if (!highlightCheckbox.checked) return;
+
+                // IMPORTANT: Calculate absolute index based on startIndex
+                const currentWordIndex = startIndex + event.charIndex;
+                let wordLength = event.charLength;
+                
+                // Track for Resume functionality
+                resumeIndex = currentWordIndex;
+
+                // Fallback for browsers that don't report charLength
+                if (!wordLength) {
+                    const remainingText = fullText.substring(currentWordIndex);
+                    const match = remainingText.match(/^\w+/);
+                    wordLength = match ? match[0].length : 1;
+                }
+                
+                highlightWord(currentWordIndex, wordLength);
+                
+                // Keep highlighting in view (Smoother scrolling)
+                const hl = document.querySelector('.highlight');
+                if (hl) {
+                    hl.scrollIntoView({
+                        behavior: "smooth",
+                        block: "nearest", 
+                        inline: "nearest"
+                    });
+                }
+            };
+
+            // Event: End
+            currentUtterance.onend = function() {
+                // Only reset if we naturally finished (not paused)
+                if (!isPaused) {
+                    textDisplay.setAttribute('contenteditable', 'true');
+                    textDisplay.innerHTML = escapeHtml(fullText); // Remove highlights
+                    
+                    if (loopCheckbox.checked) {
+                        statusMsg.textContent = "Looping...";
+                        setTimeout(() => speak(0), 500); // Small delay before loop
+                    } else {
+                        statusMsg.textContent = "Finished.";
+                        resumeIndex = 0;
+                    }
+                }
+            };
+
+            // Event: Error
+            currentUtterance.onerror = function(e) {
+                // Ignore interruption errors (caused by pause/cancel)
+                if (e.error === 'interrupted' || e.error === 'canceled') return;
+                
+                textDisplay.setAttribute('contenteditable', 'true');
+                textDisplay.innerHTML = escapeHtml(fullText);
+                statusMsg.textContent = "Error occurred.";
+            };
+
+            synth.speak(currentUtterance);
+        }
+    }
+
+    // 5. Button Listeners
+    document.getElementById('speakBtn').onclick = function(e) {
+        e.preventDefault();
+        speak(0); // Start from beginning
+    };
+
+    document.getElementById('pauseBtn').onclick = function(e) {
+        e.preventDefault();
+        if(synth.speaking && !isPaused){
+            isPaused = true;
+            synth.cancel(); // Stop audio immediately
+            statusMsg.textContent = "Paused.";
+        }
+    };
+
+    document.getElementById('resumeBtn').onclick = function(e) {
+        e.preventDefault();
+        if(isPaused){
+            statusMsg.textContent = "Resuming...";
+            speak(resumeIndex); // Restart from last known index
+        }
+    };
+
+    document.getElementById('stopBtn').onclick = function(e) {
+        e.preventDefault();
+        isPaused = false;
+        resumeIndex = 0;
+        synth.cancel();
+        
+        if(fullText) {
+             textDisplay.innerHTML = escapeHtml(fullText);
+        }
+        textDisplay.setAttribute('contenteditable', 'true');
+        statusMsg.textContent = "Stopped.";
+    };
+
+    rateRange.oninput = function() {
+        rateValue.textContent = rateRange.value;
+    };
+
+</script>
+
+</body>
+</html>
